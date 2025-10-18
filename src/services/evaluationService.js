@@ -7,96 +7,163 @@ import {
   getDocs,
   doc,
   getDoc,
+  updateDoc,
+  arrayUnion,
   serverTimestamp,
 } from "firebase/firestore";
 import { db } from "./firebase";
-import { updateParticipantPoints } from "./participantService";
-import { checkAndUnlockBadges } from "./gamificationService";
 
-export const checkExistingEvaluation = async (participantCode, activityId) => {
+/**
+ * Récupérer le statut global des évaluations
+ * @returns {Object} Statut des 3 évaluations
+ */
+export const getEvaluationStatus = async () => {
   try {
-    const q = query(
-      collection(db, "micro_evaluations"),
-      where("participantCode", "==", participantCode),
-      where("activityId", "==", activityId)
-    );
+    const configRef = doc(db, "config", "evaluation_status");
+    const configSnap = await getDoc(configRef);
 
-    const snapshot = await getDocs(q);
-    return !snapshot.empty;
+    if (!configSnap.exists()) {
+      throw new Error("Evaluation config not found");
+    }
+
+    return configSnap.data();
   } catch (error) {
-    console.error("Error checking evaluation:", error);
-    return false;
+    console.error("Error getting evaluation status:", error);
+    throw error;
   }
 };
 
-export const submitMicroEvaluation = async (
-  participant,
-  activityId,
+/**
+ * Récupérer les évaluations déjà complétées par un participant
+ * @param {string} participantCode - Code du participant (AF-XXXX)
+ * @returns {Array} Liste des types complétés ["day1", "day2"]
+ */
+export const getCompletedEvaluations = async participantCode => {
+  try {
+    const q = query(
+      collection(db, "evaluations"),
+      where("participantCode", "==", participantCode)
+    );
+
+    const snapshot = await getDocs(q);
+
+    return snapshot.docs.map(doc => doc.data().evaluationType);
+  } catch (error) {
+    console.error("Error getting completed evaluations:", error);
+    return [];
+  }
+};
+
+/**
+ * Vérifier si un participant peut soumettre une évaluation
+ * @param {string} participantCode - Code du participant
+ * @param {string} evaluationType - "day1", "day2", ou "final"
+ * @returns {Object} { canSubmit: boolean, reason: string }
+ */
+export const canSubmitEvaluation = async (participantCode, evaluationType) => {
+  try {
+    // 1. Vérifier si l'évaluation est ouverte
+    const status = await getEvaluationStatus();
+
+    if (!status[evaluationType]?.isOpen) {
+      return {
+        canSubmit: false,
+        reason: "evaluation_closed",
+      };
+    }
+
+    // 2. Vérifier si déjà complétée
+    const completed = await getCompletedEvaluations(participantCode);
+
+    if (completed.includes(evaluationType)) {
+      return {
+        canSubmit: false,
+        reason: "already_completed",
+      };
+    }
+
+    // 3. Vérifier la séquence
+    if (evaluationType === "day2" && !completed.includes("day1")) {
+      return {
+        canSubmit: false,
+        reason: "requires_day1",
+      };
+    }
+
+    if (
+      evaluationType === "final" &&
+      (!completed.includes("day1") || !completed.includes("day2"))
+    ) {
+      return {
+        canSubmit: false,
+        reason: "requires_day1_and_day2",
+      };
+    }
+
+    return {
+      canSubmit: true,
+      reason: "ok",
+    };
+  } catch (error) {
+    console.error("Error checking submission eligibility:", error);
+    return {
+      canSubmit: false,
+      reason: "error",
+    };
+  }
+};
+
+/**
+ * Soumettre une évaluation (Day 1, Day 2, ou Final)
+ * @param {string} participantCode - Code du participant
+ * @param {string} evaluationType - "day1", "day2", ou "final"
+ * @param {Object} responses - Réponses du formulaire
+ * @returns {Object} { success: boolean, evaluationId: string }
+ */
+export const submitEvaluation = async (
+  participantCode,
+  evaluationType,
   responses
 ) => {
   try {
-    // 1. Vérifier si déjà répondu
-    const alreadyAnswered = await checkExistingEvaluation(
-      participant.code,
-      activityId
+    // 1. Vérifier l'éligibilité
+    const eligibility = await canSubmitEvaluation(
+      participantCode,
+      evaluationType
     );
 
-    if (alreadyAnswered) {
-      throw new Error("Already answered");
+    if (!eligibility.canSubmit) {
+      throw new Error(`Cannot submit: ${eligibility.reason}`);
     }
 
-    // 2. Récupérer activité pour Early Bird
-    const activityRef = doc(db, "activities", activityId);
-    const activitySnap = await getDoc(activityRef);
-    const activity = activitySnap.data();
+    // 2. Valider les réponses selon le type
+    validateResponses(evaluationType, responses);
 
-    const now = new Date();
-    const activityEnd = activity.actualEnd
-      ? activity.actualEnd.toDate()
-      : activity.scheduledEnd.toDate();
-    const minutesSinceEnd = (now - activityEnd) / (1000 * 60);
-    const isEarlyBird = minutesSinceEnd <= 10;
-
-    // 3. Calculer points
-    let pointsEarned = 10; // Base
-
-    if (responses.key_takeaway && responses.key_takeaway.trim().length > 0) {
-      pointsEarned += 5; // Bonus commentaire
-    }
-
-    if (isEarlyBird) {
-      pointsEarned += 15; // Bonus Early Bird
-    }
-
-    // 4. Sauvegarder évaluation
-    await addDoc(collection(db, "micro_evaluations"), {
-      participantCode: participant.code,
-      activityId,
+    // 3. Créer le document d'évaluation
+    const evaluationData = {
+      participantCode,
+      evaluationType,
       responses,
-      pointsEarned,
-      isEarlyBird,
+      completedAt: serverTimestamp(),
       createdAt: serverTimestamp(),
+    };
+
+    const docRef = await addDoc(collection(db, "evaluations"), evaluationData);
+
+    // 4. Mettre à jour evaluation_status (ajouter le participant)
+    const configRef = doc(db, "config", "evaluation_status");
+    await updateDoc(configRef, {
+      [`${evaluationType}.completedBy`]: arrayUnion(participantCode),
+      updatedAt: serverTimestamp(),
     });
 
-    // 5. Mettre à jour points
-    await updateParticipantPoints(participant.id, pointsEarned);
-
-    // 6. Historique
-    await addDoc(collection(db, "points_history"), {
-      participantCode: participant.code,
-      pointsEarned,
-      reason: "micro_eval",
-      activityId,
-      createdAt: serverTimestamp(),
-    });
-
-    // 7. Vérifier badges
-    await checkAndUnlockBadges(participant);
+    console.log(
+      `✅ Evaluation ${evaluationType} submitted by ${participantCode}`
+    );
 
     return {
       success: true,
-      pointsEarned,
-      isEarlyBird,
+      evaluationId: docRef.id,
     };
   } catch (error) {
     console.error("Error submitting evaluation:", error);
@@ -104,43 +171,251 @@ export const submitMicroEvaluation = async (
   }
 };
 
-export const submitFinalEvaluation = async (participant, formData) => {
-  try {
-    // 1. Vérifier si déjà soumis
-    const q = query(
-      collection(db, "final_evaluations"),
-      where("participantCode", "==", participant.code)
-    );
-    const snapshot = await getDocs(q);
+/**
+ * Valider les réponses selon le type d'évaluation
+ * @param {string} evaluationType - "day1", "day2", ou "final"
+ * @param {Object} responses - Réponses à valider
+ * @throws {Error} Si validation échoue
+ */
+const validateResponses = (evaluationType, responses) => {
+  if (evaluationType === "day1" || evaluationType === "day2") {
+    // PART A - Micro-évaluation journalière
+    const requiredFields = [
+      "organization",
+      "role",
+      "reception_quality",
+      "info_clarity",
+      "facilities",
+      "logistical_issues",
+      "program_structure",
+      "punctuality",
+      "enough_time",
+      "appreciated",
+      "improvements",
+    ];
 
-    if (!snapshot.empty) {
-      throw new Error("Final evaluation already submitted");
+    for (const field of requiredFields) {
+      if (!responses[field]) {
+        throw new Error(`Missing required field: ${field}`);
+      }
+    }
+  } else if (evaluationType === "final") {
+    // PART B - Évaluation finale
+    const requiredFields = [
+      "fullName",
+      "email",
+      "university",
+      "role",
+      "overall_experience",
+      "expectations_met",
+      "learning_areas",
+      "most_impactful", // OBLIGATOIRE
+      "network_belonging",
+      "collaboration_opportunities",
+      "ucad_evaluation",
+    ];
+
+    for (const field of requiredFields) {
+      if (!responses[field]) {
+        throw new Error(`Missing required field: ${field}`);
+      }
     }
 
-    // 2. Sauvegarder
-    await addDoc(collection(db, "final_evaluations"), {
-      participantCode: participant.code,
-      ...formData,
-      createdAt: serverTimestamp(),
-    });
+    // Vérifier que most_impactful n'est pas vide
+    if (!responses.most_impactful.trim()) {
+      throw new Error("most_impactful cannot be empty");
+    }
 
-    // 3. Points
-    const pointsEarned = 50;
-    await updateParticipantPoints(participant.id, pointsEarned);
+    // Vérifier que ucad_evaluation a tous les aspects
+    const ucadAspects = [
+      "welcome",
+      "venue_quality",
+      "catering",
+      "punctuality",
+      "communication",
+    ];
+    for (const aspect of ucadAspects) {
+      if (!responses.ucad_evaluation[aspect]) {
+        throw new Error(`Missing UCAD evaluation aspect: ${aspect}`);
+      }
+    }
+  }
+};
 
-    await addDoc(collection(db, "points_history"), {
-      participantCode: participant.code,
-      pointsEarned,
-      reason: "final_eval",
-      createdAt: serverTimestamp(),
-    });
+/**
+ * Récupérer la prochaine évaluation disponible pour un participant
+ * @param {string} participantCode - Code du participant
+ * @returns {Object|null} { type, label, isAvailable } ou null si tout est fait
+ */
+export const getNextEvaluation = async participantCode => {
+  try {
+    const status = await getEvaluationStatus();
+    const completed = await getCompletedEvaluations(participantCode);
 
-    // 4. Badges
-    await checkAndUnlockBadges(participant);
+    // Day 1
+    if (!completed.includes("day1") && status.day1.isOpen) {
+      return {
+        type: "day1",
+        label: { en: "Day 1 Evaluation", fr: "Évaluation Jour 1" },
+        isAvailable: true,
+        deadline: "October 20, 2025 - 17:00",
+      };
+    }
 
-    return { success: true, pointsEarned };
+    // Day 2
+    if (!completed.includes("day2")) {
+      if (!status.day2.isOpen) {
+        return {
+          type: "day2",
+          label: { en: "Day 2 Evaluation", fr: "Évaluation Jour 2" },
+          isAvailable: false,
+          reason: "not_open_yet",
+        };
+      }
+
+      if (!completed.includes("day1")) {
+        return {
+          type: "day2",
+          label: { en: "Day 2 Evaluation", fr: "Évaluation Jour 2" },
+          isAvailable: false,
+          reason: "requires_day1",
+        };
+      }
+
+      return {
+        type: "day2",
+        label: { en: "Day 2 Evaluation", fr: "Évaluation Jour 2" },
+        isAvailable: true,
+        deadline: "October 21, 2025 - 17:30",
+      };
+    }
+
+    // Final
+    if (!completed.includes("final")) {
+      if (!status.final.isOpen) {
+        return {
+          type: "final",
+          label: { en: "Final Evaluation", fr: "Évaluation Finale" },
+          isAvailable: false,
+          reason: "not_open_yet",
+        };
+      }
+
+      if (!completed.includes("day1") || !completed.includes("day2")) {
+        return {
+          type: "final",
+          label: { en: "Final Evaluation", fr: "Évaluation Finale" },
+          isAvailable: false,
+          reason: "requires_day1_and_day2",
+        };
+      }
+
+      return {
+        type: "final",
+        label: { en: "Final Evaluation", fr: "Évaluation Finale" },
+        isAvailable: true,
+        deadline: "October 22, 2025 - 12:30",
+      };
+    }
+
+    // Tout est complété
+    return null;
   } catch (error) {
-    console.error("Error submitting final evaluation:", error);
+    console.error("Error getting next evaluation:", error);
+    return null;
+  }
+};
+
+/**
+ * Récupérer le résumé des évaluations d'un participant
+ * @param {string} participantCode - Code du participant
+ * @returns {Object} Résumé complet
+ */
+export const getParticipantEvaluationSummary = async participantCode => {
+  try {
+    const completed = await getCompletedEvaluations(participantCode);
+    const status = await getEvaluationStatus();
+
+    return {
+      day1: {
+        isCompleted: completed.includes("day1"),
+        isOpen: status.day1.isOpen,
+        icon: completed.includes("day1")
+          ? "✅"
+          : status.day1.isOpen
+          ? "🔴"
+          : "🔒",
+      },
+      day2: {
+        isCompleted: completed.includes("day2"),
+        isOpen: status.day2.isOpen,
+        canStart: completed.includes("day1"),
+        icon: completed.includes("day2")
+          ? "✅"
+          : status.day2.isOpen && completed.includes("day1")
+          ? "🔴"
+          : "🔒",
+      },
+      final: {
+        isCompleted: completed.includes("final"),
+        isOpen: status.final.isOpen,
+        canStart: completed.includes("day1") && completed.includes("day2"),
+        icon: completed.includes("final")
+          ? "✅"
+          : status.final.isOpen &&
+            completed.includes("day1") &&
+            completed.includes("day2")
+          ? "🔴"
+          : "🔒",
+      },
+      totalCompleted: completed.length,
+      totalRequired: 3,
+      progress: Math.round((completed.length / 3) * 100),
+    };
+  } catch (error) {
+    console.error("Error getting evaluation summary:", error);
+    return null;
+  }
+};
+
+/**
+ * ADMIN UNIQUEMENT : Ouvrir une évaluation
+ * @param {string} evaluationType - "day1", "day2", ou "final"
+ */
+export const openEvaluation = async evaluationType => {
+  try {
+    const configRef = doc(db, "config", "evaluation_status");
+
+    await updateDoc(configRef, {
+      [`${evaluationType}.isOpen`]: true,
+      [`${evaluationType}.openedAt`]: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    console.log(`✅ ${evaluationType} evaluation opened`);
+  } catch (error) {
+    console.error("Error opening evaluation:", error);
+    throw error;
+  }
+};
+
+/**
+ * ADMIN UNIQUEMENT : Fermer une évaluation
+ * @param {string} evaluationType - "day1", "day2", ou "final"
+ */
+export const closeEvaluation = async evaluationType => {
+  try {
+    const configRef = doc(db, "config", "evaluation_status");
+
+    await updateDoc(configRef, {
+      [`${evaluationType}.isOpen`]: false,
+      [`${evaluationType}.closedAt`]: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    console.log(`✅ ${evaluationType} evaluation closed`);
+  } catch (error) {
+    console.error("Error closing evaluation:", error);
     throw error;
   }
 };

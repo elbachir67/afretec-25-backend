@@ -1,0 +1,32 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Participants
+    match /participants/{participantId} {
+      allow read: if true;
+      allow create: if true;
+      allow update: if request.resource.data.code == resource.data.code; // Ne peut pas changer son code
+    }
+    
+    // Evaluations
+    match /evaluations/{evaluationId} {
+      allow read: if true;
+      allow create: if request.resource.data.participantCode is string;
+      allow update, delete: if false; // Pas de modification après soumission
+    }
+    
+    // Config (admin uniquement via dashboard)
+    match /config/{configId} {
+      allow read: if true;
+      allow write: if false; // Sera géré par Firebase Functions ou manuellement
+    }
+    
+    // Program (lecture seule)
+    match /program/{programId} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}

@@ -3,7 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Afretec Pulse 2025 - Admin Dashboard</title>
+    <title>Afretec Pulse 2025 - Admin Dashboard v2.0</title>
+
+    <!-- SheetJS pour export Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
     <style>
       * {
         margin: 0;
@@ -13,14 +17,14 @@
 
       body {
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-          Oxygen, Ubuntu, Cantarell, sans-serif;
+          sans-serif;
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         min-height: 100vh;
         padding: 20px;
       }
 
       .container {
-        max-width: 1600px;
+        max-width: 1400px;
         margin: 0 auto;
       }
 
@@ -57,14 +61,8 @@
         font-size: 14px;
       }
 
-      .header-actions {
-        display: flex;
-        gap: 10px;
-      }
-
-      .refresh-btn,
-      .participants-btn,
-      .export-btn {
+      .refresh-btn {
+        background: #10b981;
         color: white;
         border: none;
         padding: 12px 24px;
@@ -72,40 +70,12 @@
         font-size: 16px;
         font-weight: 600;
         cursor: pointer;
-        display: flex;
-        align-items: center;
-        gap: 8px;
         transition: all 0.3s;
-      }
-
-      .refresh-btn {
-        background: #10b981;
       }
 
       .refresh-btn:hover {
         background: #059669;
         transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
-      }
-
-      .participants-btn {
-        background: #6366f1;
-      }
-
-      .participants-btn:hover {
-        background: #4f46e5;
-        transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(99, 102, 241, 0.3);
-      }
-
-      .export-btn {
-        background: #f59e0b;
-      }
-
-      .export-btn:hover {
-        background: #d97706;
-        transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(245, 158, 11, 0.3);
       }
 
       /* Stats Cards */
@@ -128,12 +98,16 @@
         transform: translateY(-5px);
       }
 
+      .stat-icon {
+        font-size: 40px;
+        margin-bottom: 10px;
+      }
+
       .stat-label {
         color: #6b7280;
         font-size: 14px;
         font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
         margin-bottom: 10px;
       }
 
@@ -143,105 +117,211 @@
         font-weight: bold;
       }
 
-      .stat-icon {
-        font-size: 40px;
-        margin-bottom: 10px;
-      }
-
-      /* Day Tabs */
-      .day-tabs {
-        display: flex;
-        gap: 15px;
-        margin-bottom: 30px;
-        flex-wrap: wrap;
-      }
-
-      .day-tab {
+      /* Evaluation Controls */
+      .evaluations-section {
         background: white;
-        color: #6b7280;
-        border: none;
-        padding: 12px 24px;
-        border-radius: 10px;
-        font-size: 16px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.3s;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        margin-bottom: 30px;
       }
 
-      .day-tab:hover {
-        background: #f3f4f6;
+      .section-title {
+        font-size: 24px;
+        font-weight: bold;
+        color: #1f2937;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
       }
 
-      .day-tab.active {
-        background: #1e40af;
-        color: white;
-        box-shadow: 0 5px 15px rgba(30, 64, 175, 0.3);
-      }
-
-      /* Activities Grid */
-      .activities-grid {
+      .eval-controls-grid {
         display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
         gap: 20px;
       }
 
-      .activity-card {
-        background: white;
+      .eval-card {
+        border: 2px solid #e5e7eb;
         border-radius: 15px;
-        padding: 25px;
-        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
-        border-left: 5px solid #6b7280;
+        padding: 20px;
         transition: all 0.3s;
       }
 
-      .activity-card:hover {
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
-        transform: translateX(5px);
-      }
-
-      .activity-card.completed {
-        border-left-color: #10b981;
+      .eval-card.open {
+        border-color: #10b981;
         background: #f0fdf4;
       }
 
-      .activity-card.in-progress {
-        border-left-color: #f59e0b;
-        background: #fffbeb;
+      .eval-card.closed {
+        border-color: #ef4444;
+        background: #fef2f2;
       }
 
-      .activity-header {
+      .eval-header {
         display: flex;
         justify-content: space-between;
-        align-items: flex-start;
+        align-items: center;
         margin-bottom: 15px;
       }
 
-      .activity-titles {
+      .eval-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: #1f2937;
+      }
+
+      .eval-status {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .status-open {
+        background: #d1fae5;
+        color: #059669;
+      }
+
+      .status-closed {
+        background: #fee2e2;
+        color: #dc2626;
+      }
+
+      .eval-stats {
+        margin-bottom: 15px;
+      }
+
+      .eval-stat {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        color: #6b7280;
+        font-size: 14px;
+      }
+
+      .eval-stat strong {
+        color: #1f2937;
+      }
+
+      .eval-actions {
+        display: flex;
+        gap: 10px;
+      }
+
+      .btn {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .btn-open {
+        background: #10b981;
+        color: white;
+      }
+
+      .btn-open:hover {
+        background: #059669;
+      }
+
+      .btn-close {
+        background: #ef4444;
+        color: white;
+      }
+
+      .btn-close:hover {
+        background: #dc2626;
+      }
+
+      /* Tabs */
+      .tabs-container {
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        margin-bottom: 30px;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 25px;
+        border-bottom: 2px solid #e5e7eb;
+      }
+
+      .tab {
+        padding: 12px 24px;
+        background: none;
+        border: none;
+        border-bottom: 3px solid transparent;
+        font-size: 16px;
+        font-weight: 600;
+        color: #6b7280;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .tab.active {
+        color: #1e40af;
+        border-bottom-color: #1e40af;
+      }
+
+      .tab:hover {
+        color: #1e40af;
+      }
+
+      .tab-content {
+        display: none;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+
+      /* Program View */
+      .program-list {
+        display: grid;
+        gap: 15px;
+      }
+
+      .program-item {
+        display: flex;
+        gap: 15px;
+        padding: 15px;
+        background: #f9fafb;
+        border-radius: 10px;
+        border-left: 4px solid #6b7280;
+      }
+
+      .program-time {
+        min-width: 100px;
+        font-weight: 600;
+        color: #1f2937;
+      }
+
+      .program-info {
         flex: 1;
       }
 
-      .activity-title {
-        font-size: 20px;
-        font-weight: bold;
+      .program-title {
+        font-weight: 600;
         color: #1f2937;
         margin-bottom: 5px;
       }
 
-      .activity-title-fr {
-        font-size: 15px;
-        color: #9ca3af;
-        font-weight: 500;
-        font-style: italic;
-      }
-
-      .activity-type {
+      .program-type {
         display: inline-block;
-        padding: 6px 12px;
-        border-radius: 8px;
+        padding: 4px 8px;
+        border-radius: 6px;
         font-size: 12px;
         font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
       }
 
       .type-plenary {
@@ -264,332 +344,19 @@
         color: #059669;
       }
 
-      .activity-info {
-        display: flex;
+      /* Participants & Export */
+      .actions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
         gap: 20px;
-        margin-bottom: 15px;
-        flex-wrap: wrap;
-      }
-
-      .info-item {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        color: #6b7280;
-        font-size: 14px;
-      }
-
-      .info-icon {
-        font-size: 18px;
-      }
-
-      .activity-stats {
-        display: flex;
-        gap: 20px;
-        padding: 15px;
-        background: #f9fafb;
-        border-radius: 10px;
-        margin-bottom: 15px;
-      }
-
-      .stat-item {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .stat-item strong {
-        color: #1f2937;
-        font-size: 18px;
-      }
-
-      .stat-item span {
-        color: #6b7280;
-        font-size: 14px;
-      }
-
-      .activity-actions {
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-      }
-
-      .btn {
-        padding: 10px 20px;
-        border: none;
-        border-radius: 8px;
-        font-size: 14px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.3s;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-      }
-
-      .btn-start {
-        background: #f59e0b;
-        color: white;
-      }
-
-      .btn-start:hover {
-        background: #d97706;
-        transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(245, 158, 11, 0.3);
-      }
-
-      .btn-complete {
-        background: #10b981;
-        color: white;
-      }
-
-      .btn-complete:hover {
-        background: #059669;
-        transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
-      }
-
-      .btn-reset {
-        background: #ef4444;
-        color: white;
-      }
-
-      .btn-reset:hover {
-        background: #dc2626;
-        transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
-      }
-
-      .btn-disabled {
-        background: #e5e7eb;
-        color: #9ca3af;
-        cursor: not-allowed;
-      }
-
-      .btn-disabled:hover {
-        transform: none;
-        box-shadow: none;
-      }
-
-      .status-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 6px 12px;
-        border-radius: 20px;
-        font-size: 13px;
-        font-weight: 600;
-      }
-
-      .status-completed {
-        background: #d1fae5;
-        color: #059669;
-      }
-
-      .status-in-progress {
-        background: #fef3c7;
-        color: #d97706;
-      }
-
-      .status-upcoming {
-        background: #e5e7eb;
-        color: #6b7280;
-      }
-
-      /* Modal */
-      .modal {
-        display: none;
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.5);
-        z-index: 1000;
-        justify-content: center;
-        align-items: center;
-        padding: 20px;
-      }
-
-      .modal.show {
-        display: flex;
-      }
-
-      .modal-content {
-        background: white;
-        border-radius: 20px;
-        max-width: 1200px;
-        width: 100%;
-        max-height: 90vh;
-        overflow-y: auto;
-        padding: 30px;
-        position: relative;
-      }
-
-      .modal-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 30px;
-        padding-bottom: 20px;
-        border-bottom: 2px solid #e5e7eb;
-      }
-
-      .modal-title {
-        font-size: 28px;
-        font-weight: bold;
-        color: #1f2937;
-      }
-
-      .close-btn {
-        background: #ef4444;
-        color: white;
-        border: none;
-        padding: 10px 20px;
-        border-radius: 8px;
-        font-size: 16px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.3s;
-      }
-
-      .close-btn:hover {
-        background: #dc2626;
-      }
-
-      /* Participants Table */
-      .participants-table {
-        width: 100%;
-        border-collapse: collapse;
         margin-top: 20px;
       }
 
-      .participants-table th {
-        background: #f3f4f6;
-        padding: 15px;
-        text-align: left;
-        font-weight: 600;
-        color: #1f2937;
-        border-bottom: 2px solid #e5e7eb;
-      }
-
-      .participants-table td {
-        padding: 15px;
-        border-bottom: 1px solid #e5e7eb;
-      }
-
-      .participants-table tr:hover {
-        background: #f9fafb;
-      }
-
-      .participant-code {
-        font-weight: bold;
-        color: #1e40af;
-        font-size: 16px;
-      }
-
-      .participant-email {
-        color: #6b7280;
-        font-size: 14px;
-      }
-
-      .participant-badges {
-        display: flex;
-        gap: 5px;
-        flex-wrap: wrap;
-      }
-
-      .badge-icon {
-        font-size: 20px;
-        display: inline-block;
-      }
-
-      .rank-badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 30px;
-        height: 30px;
-        border-radius: 50%;
-        font-weight: bold;
-        font-size: 14px;
-      }
-
-      .rank-1 {
-        background: #fcd34d;
-        color: #92400e;
-      }
-
-      .rank-2 {
-        background: #d1d5db;
-        color: #1f2937;
-      }
-
-      .rank-3 {
-        background: #fdba74;
-        color: #7c2d12;
-      }
-
-      .rank-other {
-        background: #e5e7eb;
-        color: #6b7280;
-      }
-
-      /* Export Menu */
-      .export-overlay {
-        display: none;
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.6);
-        z-index: 9998;
-      }
-
-      .export-overlay.show {
-        display: block;
-      }
-
-      .export-menu {
-        display: none;
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        background: white;
-        padding: 40px;
-        border-radius: 20px;
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
-        z-index: 9999;
-        min-width: 450px;
-        max-width: 90%;
-      }
-
-      .export-menu.show {
-        display: block;
-      }
-
-      .export-menu h3 {
-        color: #1f2937;
-        font-size: 28px;
-        margin-bottom: 25px;
-        text-align: center;
-        font-weight: bold;
-      }
-
-      .export-options {
-        display: flex;
-        flex-direction: column;
-        gap: 15px;
-        margin-bottom: 20px;
-      }
-
-      .export-option-btn {
+      .action-btn {
         background: #6366f1;
         color: white;
         border: none;
-        padding: 18px 25px;
+        padding: 20px;
         border-radius: 12px;
         font-size: 16px;
         font-weight: 600;
@@ -597,46 +364,55 @@
         transition: all 0.3s;
         display: flex;
         align-items: center;
-        gap: 12px;
-        justify-content: flex-start;
+        gap: 10px;
       }
 
-      .export-option-btn:hover {
+      .action-btn:hover {
         background: #4f46e5;
         transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(99, 102, 241, 0.3);
       }
 
-      .export-close-btn {
-        background: #ef4444;
-        color: white;
-        border: none;
-        padding: 12px 20px;
-        border-radius: 10px;
-        font-size: 16px;
-        font-weight: 600;
-        cursor: pointer;
+      .action-icon {
+        font-size: 24px;
+      }
+
+      /* Table */
+      .table {
         width: 100%;
-        transition: all 0.3s;
+        border-collapse: collapse;
+        margin-top: 15px;
       }
 
-      .export-close-btn:hover {
-        background: #dc2626;
-        transform: translateY(-2px);
+      .table th {
+        background: #f3f4f6;
+        padding: 12px;
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 2px solid #e5e7eb;
       }
 
+      .table td {
+        padding: 12px;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .table tr:hover {
+        background: #f9fafb;
+      }
+
+      /* Loading */
       .loading {
         text-align: center;
-        padding: 60px;
+        padding: 40px;
         color: white;
-        font-size: 20px;
+        font-size: 18px;
       }
 
       .spinner {
         display: inline-block;
-        width: 50px;
-        height: 50px;
-        border: 5px solid rgba(255, 255, 255, 0.3);
+        width: 40px;
+        height: 40px;
+        border: 4px solid rgba(255, 255, 255, 0.3);
         border-top-color: white;
         border-radius: 50%;
         animation: spin 1s linear infinite;
@@ -646,30 +422,6 @@
         to {
           transform: rotate(360deg);
         }
-      }
-
-      .empty-state {
-        background: white;
-        padding: 60px;
-        border-radius: 15px;
-        text-align: center;
-        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
-      }
-
-      .empty-state-icon {
-        font-size: 80px;
-        margin-bottom: 20px;
-      }
-
-      .empty-state h3 {
-        color: #1f2937;
-        font-size: 24px;
-        margin-bottom: 10px;
-      }
-
-      .empty-state p {
-        color: #6b7280;
-        font-size: 16px;
       }
     </style>
   </head>
@@ -687,57 +439,31 @@
             </p>
           </div>
         </div>
-        <div class="header-actions">
-          <button class="participants-btn" onclick="showParticipantsModal()">
-            👥 View Participants
-          </button>
-          <button class="export-btn" onclick="showExportMenu()">
-            📥 Export Data
-          </button>
-          <button class="refresh-btn" onclick="loadActivities()">
-            🔄 Refresh
-          </button>
-        </div>
+        <button class="refresh-btn" onclick="loadData()">🔄 Refresh</button>
       </div>
 
       <!-- Stats Cards -->
       <div class="stats-grid">
         <div class="stat-card">
-          <div class="stat-icon">📊</div>
-          <div class="stat-label">Total Activities</div>
-          <div class="stat-value" id="totalActivities">0</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon">✅</div>
-          <div class="stat-label">Completed</div>
-          <div class="stat-value" id="completedActivities">0</div>
-        </div>
-        <div class="stat-card">
           <div class="stat-icon">👥</div>
-          <div class="stat-label">Participants</div>
+          <div class="stat-label">Total Participants</div>
           <div class="stat-value" id="totalParticipants">0</div>
         </div>
         <div class="stat-card">
-          <div class="stat-icon">💬</div>
-          <div class="stat-label">Total Responses</div>
-          <div class="stat-value" id="totalResponses">0</div>
+          <div class="stat-icon">📄</div>
+          <div class="stat-label">Day 1 Responses</div>
+          <div class="stat-value" id="day1Responses">0</div>
         </div>
-      </div>
-
-      <!-- Day Tabs -->
-      <div class="day-tabs">
-        <button class="day-tab active" onclick="filterByDay('all')">
-          📅 All Days
-        </button>
-        <button class="day-tab" onclick="filterByDay(1)">
-          1️⃣ Day 1 (Oct 20)
-        </button>
-        <button class="day-tab" onclick="filterByDay(2)">
-          2️⃣ Day 2 (Oct 21)
-        </button>
-        <button class="day-tab" onclick="filterByDay(3)">
-          3️⃣ Day 3 (Oct 22)
-        </button>
+        <div class="stat-card">
+          <div class="stat-icon">📄</div>
+          <div class="stat-label">Day 2 Responses</div>
+          <div class="stat-value" id="day2Responses">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📋</div>
+          <div class="stat-label">Final Responses</div>
+          <div class="stat-value" id="finalResponses">0</div>
+        </div>
       </div>
 
       <!-- Loading State -->
@@ -746,54 +472,190 @@
         <p>Loading data...</p>
       </div>
 
-      <!-- Activities Grid -->
-      <div
-        id="activitiesContainer"
-        class="activities-grid"
-        style="display: none"
-      ></div>
-    </div>
+      <!-- Main Content -->
+      <div id="mainContent" style="display: none">
+        <!-- Evaluation Controls -->
+        <div class="evaluations-section">
+          <h2 class="section-title">🎛️ Evaluation Controls</h2>
+          <div class="eval-controls-grid">
+            <!-- Day 1 -->
+            <div class="eval-card" id="evalCard-day1">
+              <div class="eval-header">
+                <span class="eval-title">Day 1 Evaluation</span>
+                <span class="eval-status" id="evalStatus-day1"></span>
+              </div>
+              <div class="eval-stats">
+                <div class="eval-stat">
+                  <span>Responses:</span>
+                  <strong id="evalCount-day1">0 / 0</strong>
+                </div>
+                <div class="eval-stat">
+                  <span>Participation Rate:</span>
+                  <strong id="evalRate-day1">0%</strong>
+                </div>
+              </div>
+              <div class="eval-actions">
+                <button
+                  class="btn btn-open"
+                  onclick="toggleEvaluation('day1', true)"
+                >
+                  🟢 Open
+                </button>
+                <button
+                  class="btn btn-close"
+                  onclick="toggleEvaluation('day1', false)"
+                >
+                  🔴 Close
+                </button>
+              </div>
+            </div>
 
-    <!-- Participants Modal -->
-    <div id="participantsModal" class="modal">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2 class="modal-title">👥 All Participants</h2>
-          <button class="close-btn" onclick="closeParticipantsModal()">
-            ✕ Close
-          </button>
+            <!-- Day 2 -->
+            <div class="eval-card" id="evalCard-day2">
+              <div class="eval-header">
+                <span class="eval-title">Day 2 Evaluation</span>
+                <span class="eval-status" id="evalStatus-day2"></span>
+              </div>
+              <div class="eval-stats">
+                <div class="eval-stat">
+                  <span>Responses:</span>
+                  <strong id="evalCount-day2">0 / 0</strong>
+                </div>
+                <div class="eval-stat">
+                  <span>Participation Rate:</span>
+                  <strong id="evalRate-day2">0%</strong>
+                </div>
+              </div>
+              <div class="eval-actions">
+                <button
+                  class="btn btn-open"
+                  onclick="toggleEvaluation('day2', true)"
+                >
+                  🟢 Open
+                </button>
+                <button
+                  class="btn btn-close"
+                  onclick="toggleEvaluation('day2', false)"
+                >
+                  🔴 Close
+                </button>
+              </div>
+            </div>
+
+            <!-- Final -->
+            <div class="eval-card" id="evalCard-final">
+              <div class="eval-header">
+                <span class="eval-title">Final Evaluation</span>
+                <span class="eval-status" id="evalStatus-final"></span>
+              </div>
+              <div class="eval-stats">
+                <div class="eval-stat">
+                  <span>Responses:</span>
+                  <strong id="evalCount-final">0 / 0</strong>
+                </div>
+                <div class="eval-stat">
+                  <span>Participation Rate:</span>
+                  <strong id="evalRate-final">0%</strong>
+                </div>
+              </div>
+              <div class="eval-actions">
+                <button
+                  class="btn btn-open"
+                  onclick="toggleEvaluation('final', true)"
+                >
+                  🟢 Open
+                </button>
+                <button
+                  class="btn btn-close"
+                  onclick="toggleEvaluation('final', false)"
+                >
+                  🔴 Close
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
-        <div id="participantsContent"></div>
-      </div>
-    </div>
 
-    <!-- Export Overlay -->
-    <div
-      id="exportOverlay"
-      class="export-overlay"
-      onclick="closeExportMenu()"
-    ></div>
+        <!-- Tabs (Program, Participants, Export) -->
+        <div class="tabs-container">
+          <div class="tabs">
+            <button class="tab active" onclick="switchTab(event, 'program')">
+              📅 Program
+            </button>
+            <button class="tab" onclick="switchTab(event, 'participants')">
+              👥 Participants
+            </button>
+            <button class="tab" onclick="switchTab(event, 'export')">
+              📥 Export Data
+            </button>
+          </div>
 
-    <!-- Export Menu -->
-    <div id="exportMenu" class="export-menu">
-      <h3>📥 Export Data</h3>
-      <div class="export-options">
-        <button class="export-option-btn" onclick="exportParticipants()">
-          👥 Export Participants (CSV)
-        </button>
-        <button class="export-option-btn" onclick="exportEvaluations()">
-          📝 Export Evaluations (CSV)
-        </button>
-        <button class="export-option-btn" onclick="exportStatistics()">
-          📊 Export Statistics (CSV)
-        </button>
-        <button class="export-option-btn" onclick="exportAll()">
-          📦 Export All Data (3 Files)
-        </button>
+          <!-- Program Tab -->
+          <div class="tab-content active" id="tab-program">
+            <div class="tabs">
+              <button class="tab active" onclick="switchProgramDay(event, 1)">
+                Day 1
+              </button>
+              <button class="tab" onclick="switchProgramDay(event, 2)">
+                Day 2
+              </button>
+              <button class="tab" onclick="switchProgramDay(event, 3)">
+                Day 3
+              </button>
+            </div>
+            <div id="programList" class="program-list"></div>
+          </div>
+
+          <!-- Participants Tab -->
+          <div class="tab-content" id="tab-participants">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Institution</th>
+                  <th>Language</th>
+                  <th>Day 1</th>
+                  <th>Day 2</th>
+                  <th>Final</th>
+                </tr>
+              </thead>
+              <tbody id="participantsTable"></tbody>
+            </table>
+          </div>
+
+          <!-- Export Tab -->
+          <div class="tab-content" id="tab-export">
+            <div class="actions-grid">
+              <button class="action-btn" onclick="exportData('participants')">
+                <span class="action-icon">👥</span>
+                <span>Export Participants</span>
+              </button>
+              <button class="action-btn" onclick="exportData('day1')">
+                <span class="action-icon">📄</span>
+                <span>Export Day 1 Evaluations</span>
+              </button>
+              <button class="action-btn" onclick="exportData('day2')">
+                <span class="action-icon">📄</span>
+                <span>Export Day 2 Evaluations</span>
+              </button>
+              <button class="action-btn" onclick="exportData('final')">
+                <span class="action-icon">📋</span>
+                <span>Export Final Evaluations</span>
+              </button>
+              <button
+                class="action-btn"
+                onclick="exportData('all')"
+                style="background: #f59e0b"
+              >
+                <span class="action-icon">📦</span>
+                <span>Export ALL Data (Excel)</span>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
-      <button class="export-close-btn" onclick="closeExportMenu()">
-        ✕ Close
-      </button>
     </div>
 
     <script type="module">
@@ -803,10 +665,8 @@
         collection,
         getDocs,
         doc,
+        getDoc,
         updateDoc,
-        query,
-        orderBy,
-        where,
         serverTimestamp,
       } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
@@ -822,609 +682,598 @@
       const app = initializeApp(firebaseConfig);
       const db = getFirestore(app);
 
-      // Make db and collection available globally for export functions
       window.db = db;
-      window.firestoreModules = { collection, getDocs, query, orderBy, where };
-
-      let allActivities = [];
-      let allParticipants = [];
-      let currentFilter = "all";
-
-      // Badge icons
-      const badgeIcons = {
-        network_builder: "🥇",
-        speed_thinker: "🔥",
-        insight_master: "💎",
-        conference_champion: "👑",
-        afretec_ambassador: "🌍",
+      window.firestoreModules = {
+        collection,
+        getDocs,
+        doc,
+        getDoc,
+        updateDoc,
+        serverTimestamp,
       };
 
-      // Type icons and labels
-      const typeConfig = {
-        plenary: { icon: "🎤", label: "Plenary", class: "type-plenary" },
-        panel: { icon: "💬", label: "Panel", class: "type-panel" },
-        workshop: { icon: "🛠️", label: "Workshop", class: "type-workshop" },
-        break: { icon: "☕", label: "Break", class: "type-break" },
+      let globalData = {
+        participants: [],
+        evaluations: [],
+        program: [],
+        evaluationStatus: null,
       };
 
-      async function loadActivities() {
+      async function loadData() {
         try {
           document.getElementById("loading").style.display = "block";
-          document.getElementById("activitiesContainer").style.display = "none";
-
-          // Load activities
-          const activitiesQuery = query(
-            collection(db, "activities"),
-            orderBy("scheduledStart", "asc")
-          );
-          const activitiesSnapshot = await getDocs(activitiesQuery);
+          document.getElementById("mainContent").style.display = "none";
 
           // Load participants
-          const participantsQuery = query(
-            collection(db, "participants"),
-            orderBy("totalPoints", "desc")
+          const participantsSnap = await getDocs(
+            collection(db, "participants")
           );
-          const participantsSnapshot = await getDocs(participantsQuery);
-          allParticipants = participantsSnapshot.docs.map((doc, index) => ({
+          globalData.participants = participantsSnap.docs.map(doc => ({
             id: doc.id,
-            rank: index + 1,
             ...doc.data(),
           }));
 
-          // Load ALL responses
-          const responsesSnapshot = await getDocs(
-            collection(db, "micro_evaluations")
+          // Load evaluations
+          const evaluationsSnap = await getDocs(collection(db, "evaluations"));
+          globalData.evaluations = evaluationsSnap.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data(),
+          }));
+
+          // Load program
+          const programSnap = await getDocs(collection(db, "program"));
+          globalData.program = programSnap.docs
+            .map(doc => ({
+              id: doc.id,
+              ...doc.data(),
+            }))
+            .sort((a, b) => {
+              if (a.day !== b.day) return a.day - b.day;
+              return a.startTime.localeCompare(b.startTime);
+            });
+
+          // Load evaluation status
+          const statusDoc = await getDoc(
+            doc(db, "config", "evaluation_status")
           );
-          const totalResponses = responsesSnapshot.size;
+          globalData.evaluationStatus = statusDoc.data();
 
-          // Group responses by activityId
-          const responsesByActivity = {};
-          responsesSnapshot.docs.forEach(doc => {
-            const data = doc.data();
-            const activityId = data.activityId;
-            if (!responsesByActivity[activityId]) {
-              responsesByActivity[activityId] = [];
-            }
-            responsesByActivity[activityId].push(data);
-          });
-
-          // Map activities with response counts
-          allActivities = activitiesSnapshot.docs.map(doc => {
-            const activityData = doc.data();
-            const activityId = doc.id;
-            const responses = responsesByActivity[activityId] || [];
-
-            return {
-              id: activityId,
-              ...activityData,
-              responsesCount: responses.length,
-              totalParticipants: allParticipants.length,
-            };
-          });
-
-          // Update stats
-          const completedCount = allActivities.filter(
-            a => a.isCompleted
-          ).length;
-          document.getElementById("totalActivities").textContent =
-            allActivities.length;
-          document.getElementById("completedActivities").textContent =
-            completedCount;
-          document.getElementById("totalParticipants").textContent =
-            allParticipants.length;
-          document.getElementById("totalResponses").textContent =
-            totalResponses;
-
-          // Display activities
-          displayActivities();
+          // Update UI
+          updateStats();
+          updateEvaluationCards();
+          renderProgram(1);
+          renderParticipants();
 
           document.getElementById("loading").style.display = "none";
-          document.getElementById("activitiesContainer").style.display = "grid";
+          document.getElementById("mainContent").style.display = "block";
         } catch (error) {
-          console.error("Error:", error);
-          alert("Loading error: " + error.message);
+          console.error("Error loading data:", error);
+          alert("Error loading data: " + error.message);
         }
       }
 
-      function displayActivities() {
-        const container = document.getElementById("activitiesContainer");
+      function updateStats() {
+        document.getElementById("totalParticipants").textContent =
+          globalData.participants.length;
+        document.getElementById("day1Responses").textContent =
+          globalData.evaluations.filter(
+            e => e.evaluationType === "day1"
+          ).length;
+        document.getElementById("day2Responses").textContent =
+          globalData.evaluations.filter(
+            e => e.evaluationType === "day2"
+          ).length;
+        document.getElementById("finalResponses").textContent =
+          globalData.evaluations.filter(
+            e => e.evaluationType === "final"
+          ).length;
+      }
 
-        let filtered =
-          currentFilter === "all"
-            ? allActivities
-            : allActivities.filter(a => a.day === currentFilter);
+      function updateEvaluationCards() {
+        ["day1", "day2", "final"].forEach(type => {
+          const status = globalData.evaluationStatus[type];
+          const responses = globalData.evaluations.filter(
+            e => e.evaluationType === type
+          ).length;
+          const total = globalData.participants.length;
+          const rate = total > 0 ? Math.round((responses / total) * 100) : 0;
 
-        if (filtered.length === 0) {
-          container.innerHTML = `
-                    <div class="empty-state">
-                        <div class="empty-state-icon">📭</div>
-                        <h3>No activities</h3>
-                        <p>No activities found for this filter.</p>
-                    </div>
-                `;
-          return;
-        }
+          const card = document.getElementById(`evalCard-${type}`);
+          const statusEl = document.getElementById(`evalStatus-${type}`);
+          const countEl = document.getElementById(`evalCount-${type}`);
+          const rateEl = document.getElementById(`evalRate-${type}`);
 
-        container.innerHTML = filtered
+          if (status.isOpen) {
+            card.className = "eval-card open";
+            statusEl.className = "eval-status status-open";
+            statusEl.textContent = "🟢 Open";
+          } else {
+            card.className = "eval-card closed";
+            statusEl.className = "eval-status status-closed";
+            statusEl.textContent = "🔴 Closed";
+          }
+
+          countEl.textContent = `${responses} / ${total}`;
+          rateEl.textContent = `${rate}%`;
+        });
+      }
+
+      function renderProgram(day) {
+        const dayActivities = globalData.program.filter(a => a.day === day);
+        const html = dayActivities
           .map(activity => {
-            const typeInfo = typeConfig[activity.type] || typeConfig.plenary;
-            const scheduledStart = activity.scheduledStart?.toDate();
-            const scheduledEnd = activity.scheduledEnd?.toDate();
-
-            const timeStr = scheduledStart
-              ? `${scheduledStart.toLocaleTimeString("en-US", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })} - ${scheduledEnd.toLocaleTimeString("en-US", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}`
-              : "Time TBD";
-
-            const responsesCount = activity.responsesCount || 0;
-            const participationRate =
-              activity.totalParticipants > 0
-                ? Math.round(
-                    (responsesCount / activity.totalParticipants) * 100
-                  )
-                : 0;
-
-            let statusBadge = "";
-            let cardClass = "activity-card";
-
-            if (activity.isCompleted) {
-              statusBadge =
-                '<span class="status-badge status-completed">✓ Completed</span>';
-              cardClass += " completed";
-            } else if (activity.actualStart) {
-              statusBadge =
-                '<span class="status-badge status-in-progress">⏳ In Progress</span>';
-              cardClass += " in-progress";
-            } else {
-              statusBadge =
-                '<span class="status-badge status-upcoming">📅 Upcoming</span>';
-            }
-
+            const typeClass = `type-${activity.type}`;
             return `
-                    <div class="${cardClass}">
-                        <div class="activity-header">
-                            <div class="activity-titles">
-                                <div class="activity-title">
-                                    ${typeInfo.icon} ${
-              activity.title?.en || "Untitled"
-            }
-                                </div>
-                                <div class="activity-title-fr">
-                                    ${activity.title?.fr || ""}
-                                </div>
-                            </div>
-                            ${statusBadge}
-                        </div>
-
-                        <div class="activity-info">
-                            <div class="info-item">
-                                <span class="info-icon">📅</span>
-                                <span>Day ${activity.day}</span>
-                            </div>
-                            <div class="info-item">
-                                <span class="info-icon">⏰</span>
-                                <span>${timeStr}</span>
-                            </div>
-                            <div class="activity-type ${typeInfo.class}">
-                                ${typeInfo.label}
-                            </div>
-                        </div>
-
-                        ${
-                          activity.isCompleted
-                            ? `
-                            <div class="activity-stats">
-                                <div class="stat-item">
-                                    <strong>${responsesCount}</strong>
-                                    <span>response(s)</span>
-                                </div>
-                                <div class="stat-item">
-                                    <strong>${participationRate}%</strong>
-                                    <span>participation rate</span>
-                                </div>
-                            </div>
-                        `
-                            : ""
-                        }
-
-                        <div class="activity-actions">
-                            ${
-                              !activity.actualStart
-                                ? `
-                                <button class="btn btn-start" onclick="startActivity('${activity.id}')">
-                                    ▶️ Start
-                                </button>
-                            `
-                                : ""
-                            }
-                            
-                            ${
-                              activity.actualStart && !activity.isCompleted
-                                ? `
-                                <button class="btn btn-complete" onclick="completeActivity('${activity.id}')">
-                                    🏁 Complete
-                                </button>
-                            `
-                                : ""
-                            }
-
-                            ${
-                              activity.isCompleted
-                                ? `
-                                <button class="btn btn-disabled" disabled>
-                                    ✓ Completed
-                                </button>
-                            `
-                                : ""
-                            }
-
-                            ${
-                              activity.actualStart || activity.isCompleted
-                                ? `
-                                <button class="btn btn-reset" onclick="resetActivity('${activity.id}')">
-                                    🔄 Reset
-                                </button>
-                            `
-                                : ""
-                            }
-                        </div>
-                    </div>
-                `;
+            <div class="program-item">
+              <div class="program-time">${activity.startTime} - ${
+              activity.endTime
+            }</div>
+              <div class="program-info">
+                <div class="program-title">${
+                  activity.title?.en || activity.title
+                }</div>
+                <span class="program-type ${typeClass}">${activity.type}</span>
+              </div>
+            </div>
+          `;
           })
           .join("");
+
+        document.getElementById("programList").innerHTML =
+          html || "<p>No activities</p>";
       }
 
-      window.showParticipantsModal = function () {
-        const modal = document.getElementById("participantsModal");
-        const content = document.getElementById("participantsContent");
+      function renderParticipants() {
+        const html = globalData.participants
+          .map(p => {
+            const day1Done = globalData.evaluations.some(
+              e => e.participantCode === p.code && e.evaluationType === "day1"
+            );
+            const day2Done = globalData.evaluations.some(
+              e => e.participantCode === p.code && e.evaluationType === "day2"
+            );
+            const finalDone = globalData.evaluations.some(
+              e => e.participantCode === p.code && e.evaluationType === "final"
+            );
 
-        if (allParticipants.length === 0) {
-          content.innerHTML = `
-                    <div class="empty-state">
-                        <div class="empty-state-icon">👥</div>
-                        <h3>No participants yet</h3>
-                        <p>Participants will appear here once they register.</p>
-                    </div>
-                `;
-        } else {
-          content.innerHTML = `
-                    <table class="participants-table">
-                        <thead>
-                            <tr>
-                                <th>Rank</th>
-                                <th>Code</th>
-                                <th>Email</th>
-                                <th>Points</th>
-                                <th>Badges</th>
-                                <th>Language</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${allParticipants
-                              .map(p => {
-                                let rankClass = "rank-other";
-                                if (p.rank === 1) rankClass = "rank-1";
-                                else if (p.rank === 2) rankClass = "rank-2";
-                                else if (p.rank === 3) rankClass = "rank-3";
+            return `
+            <tr>
+              <td><strong>${p.code}</strong></td>
+              <td>${p.name || "N/A"}</td>
+              <td>${p.email || "N/A"}</td>
+              <td>${p.institution || "N/A"}</td>
+              <td>${(p.language || "fr").toUpperCase()}</td>
+              <td>${day1Done ? "✅" : "—"}</td>
+              <td>${day2Done ? "✅" : "—"}</td>
+              <td>${finalDone ? "✅" : "—"}</td>
+            </tr>
+          `;
+          })
+          .join("");
 
-                                const badges = (p.badges || [])
-                                  .map(badgeId => {
-                                    const icon = badgeIcons[badgeId] || "🏅";
-                                    return `<span class="badge-icon" title="${badgeId}">${icon}</span>`;
-                                  })
-                                  .join("");
+        document.getElementById("participantsTable").innerHTML = html;
+      }
 
-                                return `
-                                    <tr>
-                                        <td><span class="rank-badge ${rankClass}">${
-                                  p.rank
-                                }</span></td>
-                                        <td><span class="participant-code">${
-                                          p.code
-                                        }</span></td>
-                                        <td><span class="participant-email">${
-                                          p.email || "N/A"
-                                        }</span></td>
-                                        <td><strong>${
-                                          p.totalPoints || 0
-                                        }</strong> pts</td>
-                                        <td><div class="participant-badges">${
-                                          badges || "—"
-                                        }</div></td>
-                                        <td>${(
-                                          p.language || "fr"
-                                        ).toUpperCase()}</td>
-                                    </tr>
-                                `;
-                              })
-                              .join("")}
-                        </tbody>
-                    </table>
-                `;
+      window.toggleEvaluation = async function (type, open) {
+        if (!confirm(`${open ? "Open" : "Close"} ${type} evaluation?`)) return;
+
+        try {
+          const configRef = doc(db, "config", "evaluation_status");
+          await updateDoc(configRef, {
+            [`${type}.isOpen`]: open,
+            [`${type}.${open ? "openedAt" : "closedAt"}`]: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+
+          await loadData();
+          alert(`✅ ${type} evaluation ${open ? "opened" : "closed"}!`);
+        } catch (error) {
+          console.error("Error:", error);
+          alert("❌ Error: " + error.message);
         }
-
-        modal.classList.add("show");
       };
 
-      window.closeParticipantsModal = function () {
-        document.getElementById("participantsModal").classList.remove("show");
-      };
+      window.switchTab = function (event, tab) {
+        document
+          .querySelectorAll(".tabs-container > .tabs > .tab")
+          .forEach(t => t.classList.remove("active"));
+        document
+          .querySelectorAll(".tab-content")
+          .forEach(c => c.classList.remove("active"));
 
-      window.filterByDay = function (day) {
-        currentFilter = day;
-
-        document.querySelectorAll(".day-tab").forEach(tab => {
-          tab.classList.remove("active");
-        });
         event.target.classList.add("active");
-
-        displayActivities();
+        document.getElementById(`tab-${tab}`).classList.add("active");
       };
 
-      window.startActivity = async function (activityId) {
-        if (!confirm("Start this activity?")) return;
-
-        try {
-          const activityRef = doc(db, "activities", activityId);
-          await updateDoc(activityRef, {
-            actualStart: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-          });
-          await loadActivities();
-          alert("✅ Activity started!");
-        } catch (error) {
-          console.error("Error:", error);
-          alert("❌ Error: " + error.message);
-        }
+      window.switchProgramDay = function (event, day) {
+        document
+          .querySelectorAll("#tab-program .tabs .tab")
+          .forEach(t => t.classList.remove("active"));
+        event.target.classList.add("active");
+        renderProgram(day);
       };
 
-      window.completeActivity = async function (activityId) {
-        if (
-          !confirm(
-            "Mark this activity as completed? Participants will be able to pulse it."
-          )
-        )
-          return;
+      // ==================== EXPORT FUNCTIONS ====================
 
-        try {
-          const activityRef = doc(db, "activities", activityId);
-          await updateDoc(activityRef, {
-            isCompleted: true,
-            actualEnd: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-          });
-          await loadActivities();
-          alert("✅ Activity completed! Participants can now pulse it.");
-        } catch (error) {
-          console.error("Error:", error);
-          alert("❌ Error: " + error.message);
-        }
-      };
+      function convertToCSV(data, headers) {
+        if (!data || data.length === 0) return "";
 
-      window.resetActivity = async function (activityId) {
-        if (!confirm("Reset this activity? (status → upcoming)")) return;
+        const csvHeaders = headers.join(",");
+        const csvRows = data.map(row =>
+          headers
+            .map(header => {
+              const value = row[header] || "";
+              return `"${String(value).replace(/"/g, '""')}"`;
+            })
+            .join(",")
+        );
 
-        try {
-          const activityRef = doc(db, "activities", activityId);
-          await updateDoc(activityRef, {
-            actualStart: null,
-            actualEnd: null,
-            isCompleted: false,
-            updatedAt: serverTimestamp(),
-          });
-          await loadActivities();
-          alert("✅ Activity reset!");
-        } catch (error) {
-          console.error("Error:", error);
-          alert("❌ Error: " + error.message);
-        }
-      };
+        return [csvHeaders, ...csvRows].join("\n");
+      }
 
-      // ========== EXPORT FUNCTIONS ==========
-
-      window.showExportMenu = function () {
-        console.log("📥 Opening export menu...");
-        document.getElementById("exportMenu").classList.add("show");
-        document.getElementById("exportOverlay").classList.add("show");
-      };
-
-      window.closeExportMenu = function () {
-        document.getElementById("exportMenu").classList.remove("show");
-        document.getElementById("exportOverlay").classList.remove("show");
-      };
-
-      function downloadCSV(filename, csvContent) {
-        const blob = new Blob([csvContent], {
-          type: "text/csv;charset=utf-8;",
-        });
+      function downloadFile(content, filename, type = "text/csv") {
+        const blob = new Blob([content], { type });
+        const url = window.URL.createObjectURL(blob);
         const link = document.createElement("a");
-        const url = URL.createObjectURL(blob);
-
-        link.setAttribute("href", url);
-        link.setAttribute("download", filename);
-        link.style.visibility = "hidden";
-
+        link.href = url;
+        link.download = filename;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
       }
 
-      window.exportParticipants = async function () {
-        try {
-          const { collection, getDocs, query, orderBy } =
-            window.firestoreModules;
-          const participantsSnap = await getDocs(
-            query(
-              collection(window.db, "participants"),
-              orderBy("totalPoints", "desc")
-            )
-          );
+      function exportParticipants() {
+        const headers = [
+          "Code",
+          "Name",
+          "Email",
+          "Institution",
+          "Language",
+          "Registered At",
+        ];
+        const data = globalData.participants.map(p => ({
+          Code: p.code,
+          Name: p.name || "N/A",
+          Email: p.email || "N/A",
+          Institution: p.institution || "N/A",
+          Language: p.language || "fr",
+          "Registered At": p.createdAt
+            ? new Date(p.createdAt.seconds * 1000).toLocaleString()
+            : "N/A",
+        }));
 
-          let csv = "Rank,Code,Email,Total Points,Badges,Language,Created At\n";
+        const csv = convertToCSV(data, headers);
+        downloadFile(
+          csv,
+          `participants_${new Date().toISOString().split("T")[0]}.csv`
+        );
 
-          participantsSnap.docs.forEach((doc, index) => {
-            const data = doc.data();
-            const badges = (data.badges || []).join(" ");
-            const createdAt =
-              data.createdAt?.toDate?.().toLocaleString() || "N/A";
+        console.log(`✅ Exported ${data.length} participants`);
+      }
 
-            csv += `${index + 1},"${data.code}","${data.email || "N/A"}",${
-              data.totalPoints || 0
-            },"${badges}","${data.language || "fr"}","${createdAt}"\n`;
-          });
+      function exportDay1() {
+        const evals = globalData.evaluations.filter(
+          e => e.evaluationType === "day1"
+        );
+        const headers = [
+          "Participant Code",
+          "Name",
+          "Organization",
+          "Role",
+          "Reception Quality",
+          "Info Clear",
+          "Facilities",
+          "Logistical Issues",
+          "Program Structured",
+          "Sessions On Time",
+          "Enough Time Networking",
+          "Most Appreciated",
+          "Improvements Suggested",
+          "Submitted At",
+        ];
 
-          const timestamp = new Date().toISOString().slice(0, 10);
-          downloadCSV(`afretec-participants-${timestamp}.csv`, csv);
+        const data = evals.map(e => ({
+          "Participant Code": e.participantCode,
+          Name: e.responses?.name || "N/A",
+          Organization: e.responses?.organization || "N/A",
+          Role: e.responses?.role || "N/A",
+          "Reception Quality": e.responses?.reception_quality || "N/A",
+          "Info Clear": e.responses?.info_clear || "N/A",
+          Facilities: e.responses?.facilities || "N/A",
+          "Logistical Issues": e.responses?.logistical_issues || "N/A",
+          "Program Structured": e.responses?.program_structured || "N/A",
+          "Sessions On Time": e.responses?.sessions_on_time || "N/A",
+          "Enough Time Networking":
+            e.responses?.enough_time_networking || "N/A",
+          "Most Appreciated": e.responses?.most_appreciated || "N/A",
+          "Improvements Suggested":
+            e.responses?.improvements_suggested || "N/A",
+          "Submitted At": e.completedAt
+            ? new Date(e.completedAt.seconds * 1000).toLocaleString()
+            : "N/A",
+        }));
 
-          alert("✅ Participants exported successfully!");
-          closeExportMenu();
-        } catch (error) {
-          console.error("Export error:", error);
-          alert("❌ Export failed: " + error.message);
-        }
-      };
+        const csv = convertToCSV(data, headers);
+        downloadFile(
+          csv,
+          `evaluations_day1_${new Date().toISOString().split("T")[0]}.csv`
+        );
 
-      window.exportEvaluations = async function () {
-        try {
-          const { collection, getDocs } = window.firestoreModules;
-          const evalsSnap = await getDocs(
-            collection(window.db, "micro_evaluations")
-          );
-          const activitiesSnap = await getDocs(
-            collection(window.db, "activities")
-          );
+        console.log(`✅ Exported ${data.length} Day 1 evaluations`);
+      }
 
-          const activitiesMap = {};
-          activitiesSnap.docs.forEach(doc => {
-            const data = doc.data();
-            activitiesMap[doc.id] = data.title?.en || "Unknown Activity";
-          });
+      function exportDay2() {
+        const evals = globalData.evaluations.filter(
+          e => e.evaluationType === "day2"
+        );
+        const headers = [
+          "Participant Code",
+          "Name",
+          "Organization",
+          "Role",
+          "Reception Quality",
+          "Info Clear",
+          "Facilities",
+          "Logistical Issues",
+          "Program Structured",
+          "Sessions On Time",
+          "Enough Time Networking",
+          "Most Appreciated",
+          "Improvements Suggested",
+          "Submitted At",
+        ];
 
-          let csv =
-            "Participant Code,Activity,Points Earned,Early Bird,Response Date,Relevance,Clarity,Actionable Ideas,Key Takeaway\n";
+        const data = evals.map(e => ({
+          "Participant Code": e.participantCode,
+          Name: e.responses?.name || "N/A",
+          Organization: e.responses?.organization || "N/A",
+          Role: e.responses?.role || "N/A",
+          "Reception Quality": e.responses?.reception_quality || "N/A",
+          "Info Clear": e.responses?.info_clear || "N/A",
+          Facilities: e.responses?.facilities || "N/A",
+          "Logistical Issues": e.responses?.logistical_issues || "N/A",
+          "Program Structured": e.responses?.program_structured || "N/A",
+          "Sessions On Time": e.responses?.sessions_on_time || "N/A",
+          "Enough Time Networking":
+            e.responses?.enough_time_networking || "N/A",
+          "Most Appreciated": e.responses?.most_appreciated || "N/A",
+          "Improvements Suggested":
+            e.responses?.improvements_suggested || "N/A",
+          "Submitted At": e.completedAt
+            ? new Date(e.completedAt.seconds * 1000).toLocaleString()
+            : "N/A",
+        }));
 
-          evalsSnap.docs.forEach(doc => {
-            const data = doc.data();
-            const activityName = activitiesMap[data.activityId] || "Unknown";
-            const createdAt =
-              data.createdAt?.toDate?.().toLocaleString() || "N/A";
-            const isEarlyBird = data.isEarlyBird ? "Yes" : "No";
+        const csv = convertToCSV(data, headers);
+        downloadFile(
+          csv,
+          `evaluations_day2_${new Date().toISOString().split("T")[0]}.csv`
+        );
 
-            const relevance = data.responses?.relevance || "";
-            const clarity = data.responses?.clarity || "";
-            const actionable = data.responses?.actionable_idea || "";
-            const takeaway = (data.responses?.key_takeaway || "").replace(
-              /"/g,
-              '""'
-            );
+        console.log(`✅ Exported ${data.length} Day 2 evaluations`);
+      }
 
-            csv += `"${data.participantCode}","${activityName}",${
-              data.pointsEarned || 0
-            },"${isEarlyBird}","${createdAt}","${relevance}","${clarity}","${actionable}","${takeaway}"\n`;
-          });
+      function exportFinal() {
+        const evals = globalData.evaluations.filter(
+          e => e.evaluationType === "final"
+        );
+        const headers = [
+          "Participant Code",
+          "Name",
+          "Email",
+          "University",
+          "Role",
+          "Overall Rating",
+          "Met Expectations",
+          "Knowledge Areas",
+          "Most Impactful",
+          "Network Belonging",
+          "Collaboration Opportunities",
+          "UCAD Welcome",
+          "UCAD Venue",
+          "UCAD Catering",
+          "UCAD Punctuality",
+          "UCAD Communication",
+          "Activity Discontinue",
+          "Activity Maintain",
+          "Suggestions 2026",
+          "Other Comments",
+          "Submitted At",
+        ];
 
-          const timestamp = new Date().toISOString().slice(0, 10);
-          downloadCSV(`afretec-evaluations-${timestamp}.csv`, csv);
+        const data = evals.map(e => ({
+          "Participant Code": e.participantCode,
+          Name: e.responses?.name || "N/A",
+          Email: e.responses?.email || "N/A",
+          University: e.responses?.university || "N/A",
+          Role: e.responses?.final_role || "N/A",
+          "Overall Rating": e.responses?.overall_rating || "N/A",
+          "Met Expectations": e.responses?.met_expectations || "N/A",
+          "Knowledge Areas": e.responses?.knowledge_areas || "N/A",
+          "Most Impactful": e.responses?.most_impactful || "N/A",
+          "Network Belonging": e.responses?.network_belonging || "N/A",
+          "Collaboration Opportunities":
+            e.responses?.collaboration_opportunities || "N/A",
+          "UCAD Welcome": e.responses?.ucad_welcome || "N/A",
+          "UCAD Venue": e.responses?.ucad_venue || "N/A",
+          "UCAD Catering": e.responses?.ucad_catering || "N/A",
+          "UCAD Punctuality": e.responses?.ucad_punctuality || "N/A",
+          "UCAD Communication": e.responses?.ucad_communication || "N/A",
+          "Activity Discontinue": e.responses?.activity_discontinue || "N/A",
+          "Activity Maintain": e.responses?.activity_maintain || "N/A",
+          "Suggestions 2026": e.responses?.suggestions_2026 || "N/A",
+          "Other Comments": e.responses?.other_comments || "N/A",
+          "Submitted At": e.completedAt
+            ? new Date(e.completedAt.seconds * 1000).toLocaleString()
+            : "N/A",
+        }));
 
-          alert("✅ Evaluations exported successfully!");
-          closeExportMenu();
-        } catch (error) {
-          console.error("Export error:", error);
-          alert("❌ Export failed: " + error.message);
-        }
-      };
+        const csv = convertToCSV(data, headers);
+        downloadFile(
+          csv,
+          `evaluations_final_${new Date().toISOString().split("T")[0]}.csv`
+        );
 
-      window.exportStatistics = async function () {
-        try {
-          const { collection, getDocs, query, orderBy } =
-            window.firestoreModules;
-          const activitiesSnap = await getDocs(
-            query(
-              collection(window.db, "activities"),
-              orderBy("scheduledStart", "asc")
-            )
-          );
-          const evalsSnap = await getDocs(
-            collection(window.db, "micro_evaluations")
-          );
-          const participantsSnap = await getDocs(
-            collection(window.db, "participants")
-          );
+        console.log(`✅ Exported ${data.length} Final evaluations`);
+      }
 
-          const evalsByActivity = {};
-          evalsSnap.docs.forEach(doc => {
-            const data = doc.data();
-            if (!evalsByActivity[data.activityId]) {
-              evalsByActivity[data.activityId] = [];
-            }
-            evalsByActivity[data.activityId].push(data);
-          });
+      function exportAllExcel() {
+        const workbook = XLSX.utils.book_new();
 
-          const totalParticipants = participantsSnap.size;
+        // Onglet 1: Participants
+        const participantsData = globalData.participants.map(p => ({
+          Code: p.code,
+          Name: p.name || "N/A",
+          Email: p.email || "N/A",
+          Institution: p.institution || "N/A",
+          Language: p.language || "fr",
+          "Registered At": p.createdAt
+            ? new Date(p.createdAt.seconds * 1000).toLocaleString()
+            : "N/A",
+        }));
+        const ws1 = XLSX.utils.json_to_sheet(participantsData);
+        XLSX.utils.book_append_sheet(workbook, ws1, "Participants");
 
-          let csv =
-            "Day,Activity (EN),Activity (FR),Type,Status,Responses,Participation Rate,Early Birds,Avg Points\n";
+        // Onglet 2: Day 1 Evaluations
+        const day1Data = globalData.evaluations
+          .filter(e => e.evaluationType === "day1")
+          .map(e => ({
+            "Participant Code": e.participantCode,
+            Name: e.responses?.name || "N/A",
+            Organization: e.responses?.organization || "N/A",
+            Role: e.responses?.role || "N/A",
+            "Reception Quality": e.responses?.reception_quality || "N/A",
+            "Info Clear": e.responses?.info_clear || "N/A",
+            Facilities: e.responses?.facilities || "N/A",
+            "Program Structured": e.responses?.program_structured || "N/A",
+            "Most Appreciated": e.responses?.most_appreciated || "N/A",
+            "Submitted At": e.completedAt
+              ? new Date(e.completedAt.seconds * 1000).toLocaleString()
+              : "N/A",
+          }));
+        const ws2 = XLSX.utils.json_to_sheet(day1Data);
+        XLSX.utils.book_append_sheet(workbook, ws2, "Day 1");
 
-          activitiesSnap.docs.forEach(doc => {
-            const data = doc.data();
-            const evals = evalsByActivity[doc.id] || [];
-            const responsesCount = evals.length;
-            const participationRate =
+        // Onglet 3: Day 2 Evaluations
+        const day2Data = globalData.evaluations
+          .filter(e => e.evaluationType === "day2")
+          .map(e => ({
+            "Participant Code": e.participantCode,
+            Name: e.responses?.name || "N/A",
+            Organization: e.responses?.organization || "N/A",
+            Role: e.responses?.role || "N/A",
+            "Reception Quality": e.responses?.reception_quality || "N/A",
+            "Info Clear": e.responses?.info_clear || "N/A",
+            Facilities: e.responses?.facilities || "N/A",
+            "Program Structured": e.responses?.program_structured || "N/A",
+            "Most Appreciated": e.responses?.most_appreciated || "N/A",
+            "Submitted At": e.completedAt
+              ? new Date(e.completedAt.seconds * 1000).toLocaleString()
+              : "N/A",
+          }));
+        const ws3 = XLSX.utils.json_to_sheet(day2Data);
+        XLSX.utils.book_append_sheet(workbook, ws3, "Day 2");
+
+        // Onglet 4: Final Evaluations
+        const finalData = globalData.evaluations
+          .filter(e => e.evaluationType === "final")
+          .map(e => ({
+            "Participant Code": e.participantCode,
+            Name: e.responses?.name || "N/A",
+            Email: e.responses?.email || "N/A",
+            University: e.responses?.university || "N/A",
+            Role: e.responses?.final_role || "N/A",
+            "Overall Rating": e.responses?.overall_rating || "N/A",
+            "Met Expectations": e.responses?.met_expectations || "N/A",
+            "Most Impactful": e.responses?.most_impactful || "N/A",
+            "Network Belonging": e.responses?.network_belonging || "N/A",
+            "Submitted At": e.completedAt
+              ? new Date(e.completedAt.seconds * 1000).toLocaleString()
+              : "N/A",
+          }));
+        const ws4 = XLSX.utils.json_to_sheet(finalData);
+        XLSX.utils.book_append_sheet(workbook, ws4, "Final");
+
+        // Onglet 5: Statistics
+        const totalParticipants = globalData.participants.length;
+        const day1Count = globalData.evaluations.filter(
+          e => e.evaluationType === "day1"
+        ).length;
+        const day2Count = globalData.evaluations.filter(
+          e => e.evaluationType === "day2"
+        ).length;
+        const finalCount = globalData.evaluations.filter(
+          e => e.evaluationType === "final"
+        ).length;
+
+        const statsData = [
+          { Metric: "Total Participants", Value: totalParticipants },
+          { Metric: "Day 1 Responses", Value: day1Count },
+          { Metric: "Day 2 Responses", Value: day2Count },
+          { Metric: "Final Responses", Value: finalCount },
+          {
+            Metric: "Day 1 Completion Rate",
+            Value:
               totalParticipants > 0
-                ? Math.round((responsesCount / totalParticipants) * 100)
-                : 0;
-            const earlyBirds = evals.filter(e => e.isEarlyBird).length;
-            const avgPoints =
-              responsesCount > 0
-                ? Math.round(
-                    evals.reduce((sum, e) => sum + (e.pointsEarned || 0), 0) /
-                      responsesCount
-                  )
-                : 0;
-            const status = data.isCompleted
-              ? "Completed"
-              : data.actualStart
-              ? "In Progress"
-              : "Upcoming";
+                ? `${Math.round((day1Count / totalParticipants) * 100)}%`
+                : "0%",
+          },
+          {
+            Metric: "Day 2 Completion Rate",
+            Value:
+              totalParticipants > 0
+                ? `${Math.round((day2Count / totalParticipants) * 100)}%`
+                : "0%",
+          },
+          {
+            Metric: "Final Completion Rate",
+            Value:
+              totalParticipants > 0
+                ? `${Math.round((finalCount / totalParticipants) * 100)}%`
+                : "0%",
+          },
+        ];
+        const ws5 = XLSX.utils.json_to_sheet(statsData);
+        XLSX.utils.book_append_sheet(workbook, ws5, "Statistics");
 
-            csv += `${data.day},"${data.title?.en || "N/A"}","${
-              data.title?.fr || "N/A"
-            }","${
-              data.type || "N/A"
-            }","${status}",${responsesCount},${participationRate}%,${earlyBirds},${avgPoints}\n`;
-          });
+        // Générer et télécharger
+        XLSX.writeFile(
+          workbook,
+          `afretec_complete_${new Date().toISOString().split("T")[0]}.xlsx`
+        );
 
-          const timestamp = new Date().toISOString().slice(0, 10);
-          downloadCSV(`afretec-statistics-${timestamp}.csv`, csv);
+        console.log("✅ Exported complete Excel file with 5 tabs");
+      }
 
-          alert("✅ Statistics exported successfully!");
-          closeExportMenu();
-        } catch (error) {
-          console.error("Export error:", error);
-          alert("❌ Export failed: " + error.message);
-        }
-      };
-
-      window.exportAll = async function () {
+      window.exportData = async function (type) {
         try {
-          alert("⏳ Exporting all data... This may take a few seconds.");
+          console.log(`📥 Exporting ${type}...`);
 
-          await exportParticipants();
-          await new Promise(resolve => setTimeout(resolve, 1000));
-
-          await exportEvaluations();
-          await new Promise(resolve => setTimeout(resolve, 1000));
-
-          await exportStatistics();
-
-          alert(
-            "✅ All data exported successfully! Check your Downloads folder for 3 CSV files."
-          );
+          switch (type) {
+            case "participants":
+              exportParticipants();
+              alert("✅ Participants exported successfully!");
+              break;
+            case "day1":
+              exportDay1();
+              alert("✅ Day 1 evaluations exported successfully!");
+              break;
+            case "day2":
+              exportDay2();
+              alert("✅ Day 2 evaluations exported successfully!");
+              break;
+            case "final":
+              exportFinal();
+              alert("✅ Final evaluations exported successfully!");
+              break;
+            case "all":
+              exportAllExcel();
+              alert("✅ Complete data exported to Excel with 5 tabs!");
+              break;
+            default:
+              alert("Unknown export type");
+          }
         } catch (error) {
           console.error("Export error:", error);
           alert("❌ Export failed: " + error.message);
@@ -1432,7 +1281,7 @@
       };
 
       // Load on page load
-      loadActivities();
+      window.addEventListener("load", loadData);
     </script>
   </body>
 </html>

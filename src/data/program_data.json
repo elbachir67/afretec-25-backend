@@ -1,0 +1,410 @@
+[
+  {
+    "id": "day1-opening",
+    "day": 1,
+    "date": "2025-10-20",
+    "startTime": "08:45",
+    "endTime": "09:40",
+    "title": {
+      "en": "Opening of Meeting",
+      "fr": "Ouverture de la Réunion"
+    },
+    "type": "plenary",
+    "speakers": [
+      "Organizing Committee",
+      "Dr. Alioune Badara Kandji, Rector of Cheikh Anta Diop University",
+      "Dr. Vijayakumar Bhagavatula, Dean, Carnegie Mellon University",
+      "Dr. Conrad Tucker, Director of Carnegie Mellon Africa",
+      "Dr. Daouda Ngom, Minister of Higher Education, Research and Innovation"
+    ],
+    "description": {
+      "en": "Welcome statements and opening remarks",
+      "fr": "Déclarations de bienvenue et remarques d'ouverture"
+    }
+  },
+  {
+    "id": "day1-activity-overview",
+    "day": 1,
+    "date": "2025-10-20",
+    "startTime": "09:40",
+    "endTime": "10:20",
+    "title": {
+      "en": "Activity Overview",
+      "fr": "Aperçu des Activités"
+    },
+    "type": "plenary",
+    "speakers": [
+      "Dr. Pedro Magalhães, Rector of Universidade Agostinho Neto",
+      "William Mutero, Director, Center for Inclusive Digital Transformation of Africa",
+      "Sandra Malaika, Associate Director of Impact"
+    ],
+    "description": {
+      "en": "Introduction of new network member and activity report",
+      "fr": "Présentation du nouveau membre du réseau et rapport d'activité"
+    }
+  },
+  {
+    "id": "day1-photo-break",
+    "day": 1,
+    "date": "2025-10-20",
+    "startTime": "10:20",
+    "endTime": "10:45",
+    "title": {
+      "en": "Group Photo & Networking Break",
+      "fr": "Photo de Groupe & Pause Réseautage"
+    },
+    "type": "break",
+    "speakers": []
+  },
+  {
+    "id": "day1-edtech-story",
+    "day": 1,
+    "date": "2025-10-20",
+    "startTime": "10:45",
+    "endTime": "11:45",
+    "title": {
+      "en": "Impact of Innovation on Education: An Edtech Story",
+      "fr": "Impact de l'Innovation sur l'Éducation : Une Histoire Edtech"
+    },
+    "type": "plenary",
+    "speakers": [
+      "Rica Rwigamba, Country Director, Mastercard Foundation",
+      "Medea Degbe, Chief Operating Officer, Etri Labs",
+      "Pauline Gangla, Head, Higher Education, Mastercard Foundation"
+    ],
+    "description": {
+      "en": "Overview of Etri Labs and impact on education",
+      "fr": "Aperçu d'Etri Labs et impact sur l'éducation"
+    }
+  },
+  {
+    "id": "day1-progress-pulse",
+    "day": 1,
+    "date": "2025-10-20",
+    "startTime": "11:45",
+    "endTime": "13:00",
+    "title": {
+      "en": "Progress Pulse: Partner Level",
+      "fr": "Bilan de Progression : Niveau Partenaire"
+    },
+    "type": "panel",
+    "speakers": [
+      "William Mutero, Carnegie Mellon Africa (Moderator)",
+      "Dr. Karim Saddik, The American University in Cairo",
+      "Dr. Ismail Ibraheem, University of Lagos",
+      "Dr. Francis Mulaa, University of Nairobi",
+      "Dr. Pierre Bakunzibake, University of Rwanda",
+      "Dr. Heila Jordaan, University of the Witwatersrand",
+      "Dr. Salah Al-Majeed, Al Akhawayn University",
+      "Dr. Idrissa Sarr, Cheikh Anta Diop University"
+    ],
+    "description": {
+      "en": "Updates by partner universities and panel discussion on strengthening the network",
+      "fr": "Mises à jour des universités partenaires et discussion sur le renforcement du réseau"
+    }
+  },
+  {
+    "id": "day1-lunch",
+    "day": 1,
+    "date": "2025-10-20",
+    "startTime": "13:00",
+    "endTime": "14:30",
+    "title": {
+      "en": "Lunch & Networking",
+      "fr": "Déjeuner & Réseautage"
+    },
+    "type": "break",
+    "speakers": []
+  },
+  {
+    "id": "day1-student-voices",
+    "day": 1,
+    "date": "2025-10-20",
+    "startTime": "14:30",
+    "endTime": "15:30",
+    "title": {
+      "en": "Amplify Impact: Student Voices",
+      "fr": "Amplifier l'Impact : Voix des Étudiants"
+    },
+    "type": "plenary",
+    "speakers": ["Student Representatives"],
+    "description": {
+      "en": "Lightning talks by student representatives and audience interaction",
+      "fr": "Présentations éclair par les représentants étudiants et interaction avec le public"
+    }
+  },
+  {
+    "id": "day1-networking-break",
+    "day": 1,
+    "date": "2025-10-20",
+    "startTime": "15:30",
+    "endTime": "15:45",
+    "title": {
+      "en": "Networking Break",
+      "fr": "Pause Réseautage"
+    },
+    "type": "break",
+    "speakers": []
+  },
+  {
+    "id": "day1-digital-innovation",
+    "day": 1,
+    "date": "2025-10-20",
+    "startTime": "15:45",
+    "endTime": "16:45",
+    "title": {
+      "en": "Growing Digital Innovation: Exemplars",
+      "fr": "Innovation Numérique en Croissance : Exemplaires"
+    },
+    "type": "panel",
+    "speakers": [
+      "Ismaila Dabo, Carnegie Mellon Africa (Moderator)",
+      "Samuel Wanza, Graduate Student, Carnegie Mellon Africa",
+      "Elly Savatia, Founder and CEO, Signverse",
+      "Stanley Mukasa, Director of Entrepreneurship, Carnegie Mellon Africa",
+      "Daniel Salau, Graduate Student, University of Lagos",
+      "Dr. Olayinka Adewumi, Associate Professor, University of Lagos"
+    ],
+    "description": {
+      "en": "Showcasing capacity building in digital innovation across Afretec",
+      "fr": "Présentation du renforcement des capacités en innovation numérique"
+    }
+  },
+  {
+    "id": "day1-closing",
+    "day": 1,
+    "date": "2025-10-20",
+    "startTime": "16:45",
+    "endTime": "17:00",
+    "title": {
+      "en": "Closing of Day One & Expectation for Day Two",
+      "fr": "Clôture du Jour 1 & Attentes pour le Jour 2"
+    },
+    "type": "plenary",
+    "speakers": ["Dr. Idrissa Sarr, Cheikh Anta Diop University"]
+  },
+  {
+    "id": "day1-board-meeting",
+    "day": 1,
+    "date": "2025-10-20",
+    "startTime": "17:00",
+    "endTime": "18:00",
+    "title": {
+      "en": "Board Meeting (Board Members Only)",
+      "fr": "Réunion du Conseil (Membres du Conseil Uniquement)"
+    },
+    "type": "plenary",
+    "speakers": []
+  },
+  {
+    "id": "day1-gala-dinner",
+    "day": 1,
+    "date": "2025-10-20",
+    "startTime": "19:00",
+    "endTime": "21:00",
+    "title": {
+      "en": "Gala Dinner at Azalai Hotel",
+      "fr": "Dîner de Gala à l'Hôtel Azalai"
+    },
+    "type": "break",
+    "speakers": []
+  },
+  {
+    "id": "day2-opening",
+    "day": 2,
+    "date": "2025-10-21",
+    "startTime": "08:45",
+    "endTime": "09:00",
+    "title": {
+      "en": "Opening of Day Two",
+      "fr": "Ouverture du Jour 2"
+    },
+    "type": "plenary",
+    "speakers": ["Organizing Committee"]
+  },
+  {
+    "id": "day2-progress-pulse-pillar",
+    "day": 2,
+    "date": "2025-10-21",
+    "startTime": "09:00",
+    "endTime": "11:00",
+    "title": {
+      "en": "Progress Pulse: Pillar Level",
+      "fr": "Bilan de Progression : Niveau Pilier"
+    },
+    "type": "panel",
+    "speakers": ["Raissa Ineza, Carnegie Mellon Africa (Moderator)"],
+    "description": {
+      "en": "Sharing progress, lessons learned, and best practices",
+      "fr": "Partage des progrès, leçons apprises et meilleures pratiques"
+    }
+  },
+  {
+    "id": "day2-networking-break",
+    "day": 2,
+    "date": "2025-10-21",
+    "startTime": "10:30",
+    "endTime": "11:00",
+    "title": {
+      "en": "Networking Break",
+      "fr": "Pause Réseautage"
+    },
+    "type": "break",
+    "speakers": []
+  },
+  {
+    "id": "day2-world-cafe",
+    "day": 2,
+    "date": "2025-10-21",
+    "startTime": "11:30",
+    "endTime": "12:30",
+    "title": {
+      "en": "World Café: Expanding Collaborative Horizons",
+      "fr": "World Café : Élargir les Horizons Collaboratifs"
+    },
+    "type": "workshop",
+    "speakers": [
+      "Nancy Biwott, Carnegie Mellon Africa",
+      "Mbayang Thiam, Cheikh Anta Diop University"
+    ],
+    "description": {
+      "en": "Interactive sessions on nurturing inclusion, consolidating Afretec model, and fostering collaborations",
+      "fr": "Sessions interactives sur l'inclusion, la consolidation du modèle Afretec et le développement des collaborations"
+    }
+  },
+  {
+    "id": "day2-lunch",
+    "day": 2,
+    "date": "2025-10-21",
+    "startTime": "13:00",
+    "endTime": "14:30",
+    "title": {
+      "en": "Lunch & Poster Presentation",
+      "fr": "Déjeuner & Présentation Posters"
+    },
+    "type": "break",
+    "speakers": []
+  },
+  {
+    "id": "day2-startup-showcase",
+    "day": 2,
+    "date": "2025-10-21",
+    "startTime": "14:00",
+    "endTime": "15:30",
+    "title": {
+      "en": "Startup Showcase",
+      "fr": "Vitrine des Startups"
+    },
+    "type": "plenary",
+    "speakers": ["Young Innovators"],
+    "description": {
+      "en": "Breakout sessions with young innovators",
+      "fr": "Sessions en petits groupes avec les jeunes innovateurs"
+    }
+  },
+  {
+    "id": "day2-ucad-programs",
+    "day": 2,
+    "date": "2025-10-21",
+    "startTime": "15:30",
+    "endTime": "17:00",
+    "title": {
+      "en": "Discovering Programs Supporting Entrepreneurship at UCAD",
+      "fr": "Découverte des Programmes d'Entrepreneuriat à l'UCAD"
+    },
+    "type": "workshop",
+    "speakers": [],
+    "description": {
+      "en": "Visit of Data Innovation Centre for AI/AR/VR Africa Laboratory and CIGASS",
+      "fr": "Visite du Centre d'Innovation de Données pour l'IA/RA/RV et CIGASS"
+    }
+  },
+  {
+    "id": "day2-closing",
+    "day": 2,
+    "date": "2025-10-21",
+    "startTime": "17:00",
+    "endTime": "17:30",
+    "title": {
+      "en": "Closing of Day Two & Expectation for Day Three",
+      "fr": "Clôture du Jour 2 & Attentes pour le Jour 3"
+    },
+    "type": "plenary",
+    "speakers": ["Dr. Idrissa Sarr, Cheikh Anta Diop University"]
+  },
+  {
+    "id": "day3-opening",
+    "day": 3,
+    "date": "2025-10-22",
+    "startTime": "09:00",
+    "endTime": "09:45",
+    "title": {
+      "en": "Opening of Day Three",
+      "fr": "Ouverture du Jour 3"
+    },
+    "type": "plenary",
+    "speakers": [],
+    "description": {
+      "en": "What has been learned from the visits? Which conversations should happen?",
+      "fr": "Qu'a-t-on appris des visites ? Quelles conversations devraient avoir lieu ?"
+    }
+  },
+  {
+    "id": "day3-closing-meeting",
+    "day": 3,
+    "date": "2025-10-22",
+    "startTime": "09:45",
+    "endTime": "10:00",
+    "title": {
+      "en": "Closing of Meeting",
+      "fr": "Clôture de la Réunion"
+    },
+    "type": "plenary",
+    "speakers": [
+      "William Mutero, Director, Center for Inclusive Digital Transformation of Africa"
+    ]
+  },
+  {
+    "id": "day3-networking-break",
+    "day": 3,
+    "date": "2025-10-22",
+    "startTime": "10:00",
+    "endTime": "10:30",
+    "title": {
+      "en": "Networking Break",
+      "fr": "Pause Réseautage"
+    },
+    "type": "break",
+    "speakers": []
+  },
+  {
+    "id": "day3-mastercard-session",
+    "day": 3,
+    "date": "2025-10-22",
+    "startTime": "10:30",
+    "endTime": "12:30",
+    "title": {
+      "en": "Mastercard Foundation Session: Finance & Impact (Network Coordinators Only)",
+      "fr": "Session Mastercard Foundation : Finance & Impact (Coordinateurs du Réseau Uniquement)"
+    },
+    "type": "panel",
+    "speakers": []
+  },
+  {
+    "id": "day3-city-tour",
+    "day": 3,
+    "date": "2025-10-22",
+    "startTime": "10:30",
+    "endTime": "12:30",
+    "title": {
+      "en": "City Tour (Monument de la Renaissance, Gorée Island)",
+      "fr": "Visite de la Ville (Monument de la Renaissance, Île de Gorée)"
+    },
+    "type": "break",
+    "speakers": [],
+    "description": {
+      "en": "With lunch provided",
+      "fr": "Déjeuner fourni"
+    }
+  }
+]
